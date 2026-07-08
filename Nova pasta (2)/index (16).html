@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Protocolo Shape - R$ 10 Somente Hoje</title>
+    <style>
+        :root {
+            --pink-primary: #FF2E63;
+            --pink-dark: #E21B4D;
+            --bg-light: #FFF5F7;
+            --text-dark: #2D2D2D;
+            --white: #FFFFFF;
+        }
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--white);
+            color: var(--text-dark);
+            line-height: 1.6;
+        }
+        .top-bar {
+            background: var(--pink-primary);
+            color: white;
+            text-align: center;
+            padding: 10px;
+            font-size: 14px;
+            font-weight: bold;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        .hero {
+            padding: 60px 20px;
+            text-align: center;
+            background: linear-gradient(180deg, var(--bg-light) 0%, #fff 100%);
+        }
+        .badge {
+            background: #FFE0E6;
+            color: var(--pink-primary);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+        h1 { font-size: 32px; margin: 10px 0; line-height: 1.2; }
+        .price-hero {
+            font-size: 48px;
+            color: var(--pink-primary);
+            font-weight: 800;
+            margin: 20px 0;
+        }
+        .old-price { text-decoration: line-through; color: #999; font-size: 20px; }
+        .btn-cta {
+            background: var(--pink-primary);
+            color: white;
+            padding: 20px 40px;
+            border-radius: 50px;
+            font-size: 20px;
+            font-weight: bold;
+            text-decoration: none;
+            display: inline-block;
+            box-shadow: 0 10px 20px rgba(255, 46, 99, 0.3);
+            transition: 0.3s;
+            border: none;
+            cursor: pointer;
+        }
+        .btn-cta:hover { transform: scale(1.05); background: var(--pink-dark); }
+        
+        .section { padding: 60px 20px; max-width: 800px; margin: 0 auto; }
+        .card {
+            background: var(--white);
+            border: 1px solid #FFE0E6;
+            padding: 30px;
+            border-radius: 20px;
+            margin-bottom: 20px;
+        }
+        .testimonial {
+            border-left: 4px solid var(--pink-primary);
+            padding-left: 20px;
+            margin: 30px 0;
+            font-style: italic;
+        }
+        .footer {
+            background: #1a1a1a;
+            color: #666;
+            padding: 40px 20px;
+            text-align: center;
+            font-size: 12px;
+        }
+        .notification {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            background: white;
+            padding: 10px 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            display: none;
+            align-items: center;
+            gap: 10px;
+            font-size: 13px;
+            z-index: 1001;
+            animation: slideUp 0.5s ease-out;
+        }
+        @keyframes slideUp { from { transform: translateY(100px); } to { transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+<div class="top-bar">🔥 Oferta expira em <span id="timer">14:59</span></div>
+
+<div class="hero">
+    <div class="badge">💖 Seu acesso foi liberado · R$10 somente hoje</div>
+    <h1>Seu Protocolo Shape está pronto</h1>
+    <p>Plano direto de 21 dias para barriga, cintura e glúteo em casa.</p>
+    
+    <div class="price-hero">
+        <span class="old-price">R$ 97</span> R$ 10
+    </div>
+    <a href="checkout.html" class="btn-cta">QUERO MEU ACESSO IMEDIATO</a>
+    <p style="font-size: 14px; color: #666; margin-top: 15px;">Pix, cartão ou boleto · Recebe na hora</p>
+</div>
+
+<div class="section">
+    <h2>O que está incluso</h2>
+    <div class="card">
+        <ul style="list-style: none; padding: 0;">
+            <li style="margin-bottom: 10px;">✅ Plano de 21 dias com o treino exato</li>
+            <li style="margin-bottom: 10px;">✅ Treinos de 20 minutos para casa</li>
+            <li style="margin-bottom: 10px;">✅ Foco em glúteo, cintura e abdômen</li>
+            <li style="margin-bottom: 10px;">✅ Vídeos demonstrativos</li>
+            <li style="margin-bottom: 10px;">✅ Bônus Glúteo Perfeito + Cintura Fina</li>
+            <li style="margin-bottom: 10px;">✅ Cardápio Detox de 7 dias</li>
+        </ul>
+    </div>
+
+    <h2>Resultados reais</h2>
+    <div class="testimonial">
+        "Em 3 semanas meu bumbum levantou e a barriga sumiu. Treino de manhã antes das crianças acordarem."
+        <br><strong>— Juliana, 31</strong>
+    </div>
+    <div class="testimonial">
+        "Voltei a me sentir linda. Em 21 dias mudou meu humor, minha pele e meu corpo."
+        <br><strong>— Bianca, 38</strong>
+    </div>
+
+    <div style="text-align: center; margin-top: 50px;">
+        <a href="checkout.html" class="btn-cta">COMEÇAR HOJE POR R$ 10</a>
+        <p>Garantia incondicional de 7 dias</p>
+    </div>
+</div>
+
+<div class="notification" id="notif">
+    <div style="background: var(--pink-primary); width: 10px; height: 10px; border-radius: 50%;"></div>
+    <span><strong>Juliana</strong> acabou de comprar</span>
+</div>
+
+<div class="footer">
+    © 2026 Shape Method — Todos os direitos reservados.
+</div>
+
+<script>
+    // Timer
+    let time = 899;
+    setInterval(() => {
+        let min = Math.floor(time / 60);
+        let sec = time % 60;
+        document.getElementById('timer').innerText = `${min}:${sec < 10 ? '0' : ''}${sec}`;
+        if(time > 0) time--;
+    }, 1000);
+
+    // Notificação fake
+    setTimeout(() => {
+        document.getElementById('notif').style.display = 'flex';
+    }, 3000);
+</script>
+
+</body>
+</html>

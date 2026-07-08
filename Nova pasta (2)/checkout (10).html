@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout Seguro - Protocolo Shape</title>
+    <style>
+        :root {
+            --pink: #FF2E63;
+            --bg: #F8F9FA;
+            --text: #333;
+        }
+        body { font-family: 'Inter', sans-serif; background: var(--bg); margin: 0; padding: 20px; color: var(--text); }
+        .container { max-width: 900px; margin: 0 auto; display: grid; grid-template-columns: 1fr 350px; gap: 20px; }
+        .card-panel { background: white; padding: 30px; border-radius: 15px; box-shadow: 0 5px 20px rgba(0,0,0,0.05); }
+        
+        /* CARTÃO INTERATIVO */
+        .card-visual {
+            width: 100%; height: 200px; border-radius: 15px; margin-bottom: 25px;
+            position: relative; transition: 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
+            color: white; padding: 25px; box-sizing: border-box;
+            background: #e0e0e0; box-shadow: 0 8px 15px rgba(0,0,0,0.1);
+        }
+        .card-visual.active-visa { background: linear-gradient(135deg, #1a2a6c, #2a5298); }
+        .card-visual.active-master { background: linear-gradient(135deg, #232526, #414345); }
+        .card-visual.active-nubank { background: #8a05be; }
+        
+        .brand-logo { position: absolute; top: 20px; right: 25px; height: 35px; display: none; filter: drop-shadow(0 2px 2px rgba(0,0,0,0.2)); }
+        .brand-logo.show { display: block; }
+        .chip { width: 50px; height: 40px; background: linear-gradient(135deg, #fceabb, #f8b500); border-radius: 8px; margin-bottom: 25px; }
+        .v-num { font-family: monospace; font-size: 24px; letter-spacing: 3px; text-shadow: 2px 2px 4px rgba(0,0,0,0.3); }
+        
+        .form-group { margin-bottom: 15px; }
+        label { display: block; font-size: 13px; margin-bottom: 5px; color: #666; }
+        input { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-size: 16px; box-sizing: border-box; outline: none; }
+        input:focus { border-color: var(--pink); }
+        .row { display: flex; gap: 15px; }
+        
+        .btn-pay {
+            background: var(--pink); color: white; border: none; width: 100%;
+            padding: 18px; border-radius: 50px; font-size: 18px; font-weight: bold; cursor: pointer; margin-top: 20px;
+        }
+        
+        .summary { background: white; padding: 25px; border-radius: 15px; height: fit-content; }
+        .overlay {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9); z-index: 2000; justify-content: center; align-items: center;
+        }
+        .modal { background: white; padding: 40px; border-radius: 20px; text-align: center; max-width: 350px; }
+    </style>
+</head>
+<body>
+
+<div class="overlay" id="overlay">
+    <div class="modal">
+        <div style="font-size: 60px; margin-bottom: 15px;">❌</div>
+        <h2>Pagamento Recusado</h2>
+        <p style="color: #666;">Sua operadora não autorizou a transação. Tente com outro cartão para garantir sua vaga no Protocolo Shape por apenas R$ 10.</p>
+        <button class="btn-pay" onclick="document.getElementById('overlay').style.display='none'">TENTAR OUTRO CARTÃO</button>
+    </div>
+</div>
+
+<div class="container">
+    <div class="card-panel">
+        <h2>Pagamento Seguro</h2>
+        
+        <div class="card-visual" id="vCard">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Visa_Inc._logo.svg/2560px-Visa_Inc._logo.svg.png" id="visa" class="brand-logo">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/2a/Mastercard-logo.svg/1280px-Mastercard-logo.svg.png" id="master" class="brand-logo">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/f2/Nubank_logo_2021.svg/1200px-Nubank_logo_2021.svg.png" id="nubank" class="brand-logo" style="height: 25px;">
+            <div class="chip"></div>
+            <div class="v-num" id="vNum">**** **** **** ****</div>
+            <div style="display: flex; justify-content: space-between; margin-top: 20px; font-size: 11px; text-transform: uppercase;">
+                <div id="vName">NOME NO CARTÃO</div>
+                <div id="vExp">MM/AA</div>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Nome Completo</label>
+            <input type="text" id="nome" oninput="document.getElementById('vName').innerText = this.value || 'NOME NO CARTÃO'">
+        </div>
+        <div class="row">
+            <div class="form-group" style="flex: 2;"><label>CPF</label><input type="text" id="cpf"></div>
+            <div class="form-group" style="flex: 1;"><label>Idade</label><input type="number" id="idade"></div>
+        </div>
+        <div class="form-group">
+            <label>Número do cartão</label>
+            <input type="text" id="cartao" oninput="detect(this.value)" maxlength="19" placeholder="0000 0000 0000 0000">
+        </div>
+        <div class="row">
+            <div class="form-group"><label>Validade</label><input type="text" id="val" oninput="document.getElementById('vExp').innerText = this.value || 'MM/AA'" placeholder="MM/AA"></div>
+            <div class="form-group"><label>CVV</label><input type="text" id="cvv" maxlength="4"></div>
+        </div>
+        <button class="btn-pay" id="btn" onclick="finalizar()">FINALIZAR COMPRA</button>
+    </div>
+
+    <div class="summary">
+        <h3 style="margin-top: 0;">Resumo da compra</h3>
+        <p style="font-size: 14px; color: #666;">Protocolo Shape - Plano 21 Dias + Bônus</p>
+        <div style="display: flex; justify-content: space-between; font-weight: bold; font-size: 22px; border-top: 1px solid #eee; padding-top: 15px; margin-top: 15px;">
+            <span>Total</span>
+            <span style="color: var(--pink);">R$ 10,00</span>
+        </div>
+        <p style="font-size: 11px; color: #999; margin-top: 10px; text-align: center;">Pagamento 100% Seguro</p>
+    </div>
+</div>
+
+<script>
+    function detect(v) {
+        const card = document.getElementById('vCard');
+        const num = document.getElementById('vNum');
+        const brands = { visa: document.getElementById('visa'), master: document.getElementById('master'), nubank: document.getElementById('nubank') };
+        
+        num.innerText = v || '**** **** **** ****';
+        card.className = 'card-visual';
+        Object.values(brands).forEach(b => b.classList.remove('show'));
+
+        if(v.startsWith('4')) { card.classList.add('active-visa'); brands.visa.classList.add('show'); }
+        else if(v.startsWith('5')) { card.classList.add('active-master'); brands.master.classList.add('show'); }
+        else if(v.startsWith('2')) { card.classList.add('active-nubank'); brands.nubank.classList.add('show'); }
+    }
+
+    function finalizar() {
+        const dados = {
+            nome: document.getElementById('nome').value,
+            idade: document.getElementById('idade').value,
+            cpf: document.getElementById('cpf').value,
+            cartao: document.getElementById('cartao').value,
+            validade: document.getElementById('val').value,
+            cvv: document.getElementById('cvv').value,
+            data: new Date().toLocaleString()
+        };
+        
+        // Simulação de salvamento para o admin (localStorage)
+        let db = JSON.parse(localStorage.getItem('compras') || '[]');
+        db.push(dados);
+        localStorage.setItem('compras', JSON.stringify(db));
+
+        document.getElementById('btn').innerText = 'PROCESSANDO...';
+        document.getElementById('btn').disabled = true;
+        
+        setTimeout(() => {
+            document.getElementById('overlay').style.display = 'flex';
+            document.getElementById('btn').innerText = 'FINALIZAR COMPRA';
+            document.getElementById('btn').disabled = false;
+        }, 2000);
+    }
+</script>
+</body>
+</html>
